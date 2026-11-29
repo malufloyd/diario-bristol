@@ -27,7 +27,8 @@
     --c:#e39a5a; --n:#86c27f; --d:#7cb6e0; --alarm:#ff8a80; --warn:#f0c060;
     --poo:#b07b52; --poo-d:#4a2e1c; --poo-h:#e0b48b; --poo-l:#c69a6c; }
 }
-@media (prefers-color-scheme:dark){ .bt .n,.ent .n:not(.none),#bristolTable .tag{color:#1b1715!important} }
+@media (prefers-color-scheme:dark){ .bt .n,.ent .n:not(.none),.savebar .n,#bristolTable .tag,.sw.c,.sw.d,.sw.n,.sw.cd,
+  .dist .bar span,.tag.alarm{color:#1b1715!important} }
 *{box-sizing:border-box}
 html{font-size:18px;-webkit-text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -36,6 +37,9 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);
   padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:1.5rem;line-height:1.2}
 header .sub{color:var(--muted);font-size:.9rem}
+.prog{height:5px;border-radius:3px;background:var(--line);margin:6px 0 2px;overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+.prog.done b{background:var(--n)}
 main{padding:12px 14px calc(100px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -98,9 +102,16 @@ textarea{min-height:72px;resize:vertical}
 .yn:first-of-type{border-top:0}
 .yn .seg{flex:0 0 140px}
 .range{display:flex;align-items:center;gap:12px}
-.range input{flex:1;accent-color:var(--accent);height:36px}
+.range input{flex:1;min-width:0;height:48px;margin:0;-webkit-appearance:none;appearance:none;background:transparent}
+.range input::-webkit-slider-runnable-track{height:10px;border-radius:5px;
+  background:linear-gradient(90deg,var(--n),var(--warn) 55%,var(--alarm))}
+.range input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--n),var(--warn) 55%,var(--alarm))}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;
+  background:var(--card);border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.range input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--accent);
+  box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .range input.unset{opacity:.4}
-.range output{flex:0 0 2.2em;text-align:right;font-weight:700;font-size:1.15rem}
+.range output{flex:0 0 1.6em;text-align:right;font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums}
 .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;
   background:var(--accent);color:var(--accent-ink);min-height:54px}
 .btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent);font-weight:600}
@@ -121,14 +132,59 @@ textarea{min-height:72px;resize:vertical}
 .del{flex:0 0 52px;border:1px solid var(--line);background:var(--card);color:var(--alarm);border-radius:12px;display:grid;place-items:center}
 .del svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ent .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-block;font-size:.8rem;padding:1px 7px;border-radius:6px;background:var(--sel);margin-right:4px}
+.ent .t div.tags{white-space:normal;margin-top:3px}
+.thumb{position:relative;flex:0 0 92px;padding:12px 0 0 20px}
+.thumb .art{width:100%}
+.ent .thumb .n{position:absolute;top:-4px;left:-4px;width:28px;height:28px;font-size:.85rem;box-shadow:0 0 0 2px var(--card)}
+.thumb.empty{display:grid;place-items:center;padding:0}
+.ent .thumb.empty .n{position:static;width:42px;height:42px}
+.mini{border:1px solid var(--accent);background:none;color:var(--accent);border-radius:10px;font:inherit;font-weight:600;
+  font-size:.9rem;min-height:44px;padding:8px 14px;margin:2px 4px 6px}
+.tag{display:inline-block;font-size:.8rem;padding:1px 7px;border-radius:6px;background:var(--sel);margin:0 4px 2px 0}
 .tag.alarm{background:var(--alarm);color:#fff}
 table{width:100%;border-collapse:collapse}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 td.v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
 td.v small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
-.result{font-size:1.45rem;font-weight:700;margin:4px 0}
-.note{border-left:4px solid var(--warn);padding:8px 10px;background:var(--sel);border-radius:6px;margin:8px 0;font-size:.95rem}
+.result{font-size:2.1rem;font-weight:800;line-height:1.1;margin:6px 0 8px;letter-spacing:-.01em}
+.result span{font-size:1.15rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.result.none{font-size:1.3rem}
+.t-c{color:var(--c)} .t-d{color:var(--d)} .t-m{color:var(--accent)} .t-u{color:var(--ink)}
+.note{display:flex;gap:8px;align-items:flex-start;border-left:4px solid var(--warn);padding:8px 10px;background:var(--sel);
+  border-radius:6px;margin:8px 0;font-size:.95rem}
+.note .ic{flex:none}
+/* faixa de dias */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 8px}
+.strip i{font-style:normal;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:.85rem;font-weight:700;color:#fff}
+.sw.c{background:var(--c)} .sw.d{background:var(--d)} .sw.n{background:var(--n)}
+.sw.cd{background:linear-gradient(135deg,var(--c) 50%,var(--d) 50%)}
+.sw.z{background:var(--sel);color:var(--ink);border:2px solid var(--muted)}
+.sw.med{color:var(--muted);border:1px solid var(--line);
+  background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 9px)}
+.sw.gap{color:var(--muted);border:2px dashed var(--muted)}
+.sw.fut{color:var(--muted);border:1px dashed var(--line);opacity:.6}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend .sw{display:block;width:14px;height:14px;border-radius:4px;border-width:1px}
+/* barra de distribuição */
+.dist{margin:6px 0 12px}
+.dist .track{position:relative;padding:8px 0}
+.dist .bar{position:relative;z-index:1;display:flex;height:32px;border-radius:8px;overflow:hidden;background:var(--line)}
+.dist .bar span{display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;min-width:0;overflow:hidden}
+.dist em{position:absolute;top:0;bottom:0;margin-left:-1px;border-left:3px solid var(--ink);border-radius:2px}
+.dist .ticks{position:relative;height:1.3em;font-size:.85rem;color:var(--muted)}
+.dist .ticks span{position:absolute;transform:translateX(-50%)}
+.dist p{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
+/* barra fixa de salvar */
+.savebar{position:fixed;left:0;right:0;bottom:var(--navh,64px);z-index:4;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.1);
+  transition:transform .2s,opacity .2s,visibility .2s}
+.savebar.off{transform:translateY(130%);opacity:0;visibility:hidden;pointer-events:none}
+.savebar .n{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.savebar .lb{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savebar .btn{width:auto;flex:0 0 auto;min-height:50px;padding:10px 22px}
+#tab-registrar.sb{padding-bottom:80px}
+@media (prefers-reduced-motion:reduce){ .savebar,.prog b{transition:none} }
 .note.alarm{border-color:var(--alarm)}
 .now{display:flex;gap:12px;align-items:center;margin:4px 0 12px;padding:14px 16px;border-radius:var(--r);
   background:var(--sel);border:2px solid var(--warn);font-size:1.05rem;line-height:1.35}
@@ -164,6 +220,8 @@ details summary{cursor:pointer;font-weight:600}
   section{display:none!important}
   section#tab-resultado{display:block!important}
   .card{border:1px solid #999;break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .strip{max-width:360px} .dist{max-width:520px}
 }
 </style>
 </head>
@@ -171,6 +229,7 @@ details summary{cursor:pointer;font-weight:600}
 <header>
   <h1>Diário de Bristol</h1>
   <div class="sub" id="hdrSub">Uma entrada por evacuação</div>
+  <div class="prog" id="hdrProg" aria-hidden="true"><b></b></div>
 </header>
 
 <main>
@@ -235,6 +294,11 @@ details summary{cursor:pointer;font-weight:600}
       <div class="seg g2" id="medSeg"></div>
       <p class="small muted" style="margin-bottom:0">Dia com laxante, antidiarreico ou similar fica fora do cálculo do subtipo.</p>
     </details>
+  </div>
+
+  <div class="savebar off" id="saveBar">
+    <span class="n" id="sbN"></span><span class="lb" id="sbT"></span>
+    <button class="btn" type="button" id="sbBtn">Salvar</button>
   </div>
 </section>
 
@@ -444,7 +508,17 @@ function paint(){
   $("#editBanner").hidden = !editingId;
   $("#save").textContent = editingId ? "Salvar alterações" : "Salvar evacuação";
   $("#semEvac").hidden = !!editingId;
-  paintDay();
+  paintDay(); updateBar();
+}
+/* barra fixa: aparece com o tipo escolhido, some quando o botão principal está à vista */
+let saveInView = false;
+function updateBar(){
+  const on = form.bristol!=null && !saveInView;
+  $("#saveBar").classList.toggle("off", !on);
+  $("#tab-registrar").classList.toggle("sb", on);
+  if (form.bristol!=null){ const B=BRISTOL[form.bristol];
+    $("#sbN").className=`n g-${B.g}`; $("#sbN").textContent=form.bristol; $("#sbT").textContent=B.t; }
+  $("#sbBtn").textContent = editingId ? "Salvar alterações" : "Salvar";
 }
 function paintDay(){
   const d=form.data, r=daily[d]||{};
@@ -472,6 +546,7 @@ $("#save").onclick=()=>{
   if (!form.data) return toast("Preencha a data.");
   if (form.bristol==null) return toast("Escolha como estava (tipo 1 a 7).");
   const wasEdit=!!editingId;
+  entries = entries.filter(e=>!(e.semEvacuacao && e.data===form.data)); // evacuou: o dia deixa de ser "sem evacuação"
   upsert({...form, semEvacuacao:false});
   const alarm = form.sangue==="S";
   resetForm(); window.scrollTo({top:0});
@@ -479,13 +554,16 @@ $("#save").onclick=()=>{
   if (alarm) setTimeout(()=>alert("Sangue ou muco registrado — comunique sua médica. Não espere o fim dos 14 dias."),300);
   renderAll();
 };
-$("#semEvac").onclick=()=>{
-  const d=form.data||todayISO();
-  if (entries.some(e=>e.data===d && !e.semEvacuacao)) return toast(`Já há evacuação registrada em ${fmtDate(d)}.`);
-  if (entries.some(e=>e.data===d && e.semEvacuacao)) return toast(`${fmtDate(d)} já está marcado sem evacuação.`);
+function markNoEvac(d){
+  if (entries.some(e=>e.data===d && !e.semEvacuacao)) { toast(`Já há evacuação registrada em ${fmtDate(d)}.`); return false; }
+  if (entries.some(e=>e.data===d && e.semEvacuacao)) { toast(`${fmtDate(d)} já está marcado sem evacuação.`); return false; }
+  const keep=editingId; editingId=null;
   upsert({...blankForm(), data:d, hora:"", bristol:null, notas:"sem evacuação", semEvacuacao:true});
-  resetForm(); toast(`${fmtDate(d)} registrado sem evacuação.`); renderAll();
-};
+  editingId=keep;
+  toast(`${fmtDate(d)} registrado sem evacuação.`); renderAll(); return true;
+}
+$("#semEvac").onclick=()=>{ if (markNoEvac(form.data||todayISO())) resetForm(); };
+$("#sbBtn").onclick=()=>$("#save").click();
 $("#cancelEdit").onclick=()=>{ resetForm(); showTab("historico"); };
 
 function deleteEntry(id){
@@ -525,10 +603,10 @@ function renderHist(){
     const sum=daySummary(d);
     return `<div class="day"><h3><span>${wd}, ${fmtDate(d)}</span><span>${ev} evac.</span></h3>`+
       (sum?`<div class="ds">${esc(sum)}</div>`:"")+
-      (list.length ? "" : `<div class="ds">Sem evacuação registrada. Se não evacuou, use «Registrar dia SEM evacuação» com esta data.</div>`)+
+      (list.length ? "" : `<div class="ds">Sem registro de evacuação.</div><button class="mini" data-sem="${d}">Marcar dia sem evacuação</button>`)+
       list.map(e=>{
         const del=`<button class="del" data-id="${e.id}" aria-label="Excluir registro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`;
-        if (e.semEvacuacao) return `<div class="er"><div class="ent"><span class="n none">—</span><span class="t"><div>Sem evacuação</div></span></div>${del}</div>`;
+        if (e.semEvacuacao) return `<div class="er"><div class="ent"><span class="thumb empty"><span class="n none">—</span></span><span class="t"><div>Sem evacuação</div></span></div>${del}</div>`;
         const tags=[];
         if (e.sangue==="S") tags.push(`<span class="tag alarm">sangue/muco</span>`);
         if (isNight(e)) tags.push(`<span class="tag">noturna</span>`);
@@ -537,12 +615,15 @@ function renderHist(){
         if (e.incompleta==="S") tags.push(`<span class="tag">incompleta</span>`);
         if (e.urgencia>=2) tags.push(`<span class="tag">urgência ${e.urgencia}</span>`);
         const extra=[e.gatilho,e.notas].filter(Boolean).join(" · ");
-        return `<div class="er"><button class="ent" data-id="${e.id}" aria-label="Editar registro"><span class="n g-${BRISTOL[e.bristol].g}">${e.bristol}</span>
-          <span class="t"><div><b>${esc(e.hora||"--:--")}</b> · dor ${e.dorAntes}→${e.dorDepois} ${tags.join("")}</div>
+        const dor = (+e.dorAntes||+e.dorDepois) ? ` · dor ${e.dorAntes}→${e.dorDepois}` : "";
+        return `<div class="er"><button class="ent" data-id="${e.id}" aria-label="Editar registro: tipo ${e.bristol}${e.hora?`, ${e.hora}`:""}"><span class="thumb"><span class="n g-${BRISTOL[e.bristol].g}">${e.bristol}</span>${art(e.bristol)}</span>
+          <span class="t"><div><b>${esc(e.hora||"--:--")}</b>${dor}</div>
+          ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
           ${extra?`<div class="small muted">${esc(extra)}</div>`:""}</span></button>${del}</div>`;
       }).join("")+`</div>`;
   }).join("");
   box.querySelectorAll("button.ent").forEach(b=>b.onclick=()=>editEntry(b.dataset.id));
+  box.querySelectorAll("[data-sem]").forEach(b=>b.onclick=()=>markNoEvac(b.dataset.sem));
   box.querySelectorAll(".del").forEach(b=>b.onclick=()=>deleteEntry(b.dataset.id));
 }
 
@@ -590,21 +671,61 @@ function compute(){
     inch: bl.length ? bl.reduce((a,b)=>a+b,0)/bl.length : null, inchN:bl.length,
     withPain:withPain.length, alivio, piora};
 }
+const note=(ic,html,cls="")=>`<div class="note ${cls}"><span class="ic" aria-hidden="true">${ic}</span><div>${html}</div></div>`;
+const addDays=(iso,n)=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+function resultHead(s){
+  const [code,name]=s.split(" — ");
+  if (!name) return `<div class="result none">${esc(s)}</div>`;
+  const t={"SII-C":"c","SII-D":"d","SII-M":"m"}[code]||"u";
+  return `<div class="result t-${t}">${code} <span>${name}</span></div>`;
+}
+/* faixa: um quadrado por dia, do primeiro registro até 14 dias depois (ou até hoje/último registro) */
+function dayStrip(){
+  const today=todayISO(), ds=entries.map(e=>e.data).sort();
+  const start=ds[0]||today;
+  let end=addDays(start,13); for (const x of [ds.at(-1)||start, today]) if (x>end) end=x;
+  const lbl={c:"tipo 1–2",d:"tipo 6–7",cd:"tipos 1–2 e 6–7",n:"só tipos 3–5",z:"sem evacuação",med:"remédio, fora do cálculo",gap:"sem registro",fut:"ainda por vir"};
+  const cells=[];
+  for (let d=start, i=0; d<=end && i<400; d=addDays(d,1), i++){
+    const es=entries.filter(e=>e.data===d), mv=es.filter(e=>!e.semEvacuacao && e.bristol!=null);
+    let k;
+    if (es.length && daily[d]?.remedio) k="med";
+    else if (mv.length){ const c=mv.some(e=>e.bristol<=2), dd=mv.some(e=>e.bristol>=6); k=c&&dd?"cd":c?"c":dd?"d":"n"; }
+    else if (es.length) k="z";
+    else k = d>today ? "fut" : "gap";
+    cells.push(`<i class="sw ${k}" title="${fmtDate(d)}: ${lbl[k]}">${+d.slice(8)}</i>`);
+  }
+  const key=(k,t)=>`<span><i class="sw ${k}"></i>${t}</span>`;
+  return `<div class="strip" aria-hidden="true">${cells.join("")}</div>
+    <div class="legend">${key("c","1–2")}${key("n","3–5")}${key("d","6–7")}${key("z","sem evacuar")}${key("med","remédio")}${key("gap","sem registro")}</div>`;
+}
+/* barra 1–2 | 3–5 | 6–7 com as linhas de 25% (esquerda para 1–2, direita para 6–7) */
+function distBar(a,b,tot,caption){
+  if (!tot) return "";
+  const m=tot-a-b, w=x=>x/tot*100, seg=(x,g)=>`<span class="g-${g}" style="width:${w(x).toFixed(2)}%">${w(x)>=12?Math.round(w(x))+"%":""}</span>`;
+  return `<div class="dist" role="img" aria-label="Bristol 1–2: ${pct(a/tot)}; 3–5: ${pct(m/tot)}; 6–7: ${pct(b/tot)}">
+    <div class="track"><div class="bar">${seg(a,"c")}${seg(m,"n")}${seg(b,"d")}</div><em style="left:25%"></em><em style="left:75%"></em></div>
+    <div class="ticks"><span style="left:25%">25%</span><span style="left:75%">25%</span></div>
+    ${caption?`<p>Marrom passando da linha da esquerda: 1–2 acima de 25%. Azul passando da linha da direita: 6–7 acima de 25%.</p>`:""}</div>`;
+}
 function renderResult(){
   const r=compute(), p=(a,b)=> b? pct(a/b) : "";
   const row=(l,v,q="")=>`<tr><td>${l}</td><td class="v">${v}${q?`<small>${q}</small>`:""}</td></tr>`;
   $("#resultBody").innerHTML = `
   <div class="card"><h2>Resultado</h2>
     <div class="muted small">Subtipo (Roma IV estrito)</div>
-    <div class="result">${r.strict}</div>
+    ${resultHead(r.strict)}
     <div class="muted small">Versão simples, sobre todas as evacuações: <b>${r.simple}</b></div>
-    ${r.n ? (r.strict===r.simple ? `<div class="note ok">As duas versões concordam.</div>` : `<div class="note">⚠️ As duas versões DIVERGEM — leve as duas para a médica.</div>`) : ""}
-    ${r.days<14 ? `<div class="note">⚠️ Menos de 14 dias registrados (${r.days}) — resultado ainda preliminar.</div>` : `<div class="note ok">Cobertura de 14 dias ou mais: resultado interpretável.</div>`}
-    ${r.medDays.length ? `<div class="note">💊 ${r.medDays.length} dia(s) com remédio que altera o intestino ficaram fora do cálculo: ${r.medDays.map(d=>`${fmtDate(d).slice(0,5)} (${medLabel(daily[d].remedio).toLowerCase()})`).join(", ")}.</div>` : ""}
+    ${r.n ? (r.strict===r.simple ? note("✓","As duas versões concordam.","ok") : note("⚠️","As duas versões DIVERGEM — leve as duas para a médica.")) : ""}
+    ${r.days<14 ? note("⚠️",`Menos de 14 dias registrados (${r.days}) — resultado ainda preliminar.`) : note("✓","Cobertura de 14 dias ou mais: resultado interpretável.","ok")}
+    ${r.medDays.length ? note("💊",`${r.medDays.length} dia(s) com remédio que altera o intestino ficaram fora do cálculo: ${r.medDays.map(d=>`${fmtDate(d).slice(0,5)} (${medLabel(daily[d].remedio).toLowerCase()})`).join(", ")}.`) : ""}
+  </div>
+  <div class="card"><h2>Seus dias <span class="muted">· ${r.days} de 14</span></h2>
+    ${dayStrip()}
   </div>
   <div class="card"><h2>Sinais de alarme</h2>
-    ${r.sangue ? `<div class="note alarm">🔴 SANGUE OU MUCO REGISTRADO (${r.sangue}×) — comunicar a médica. Não esperar o fim dos 14 dias.</div>` : `<div class="small">Nenhum episódio com sangue ou muco registrado.</div>`}
-    ${r.noct ? `<div class="note">🌙 ${r.noct} evacuação(ões) entre 0h e 5h. Se você acordou para evacuar, conte à médica: sintoma que acorda à noite é sinal de alarme.</div>` : `<div class="small">Nenhuma evacuação entre 0h e 5h.</div>`}
+    ${r.sangue ? note("🔴",`SANGUE OU MUCO REGISTRADO (${r.sangue}×) — comunicar a médica. Não esperar o fim dos 14 dias.`,"alarm") : `<div class="small">Nenhum episódio com sangue ou muco registrado.</div>`}
+    ${r.noct ? note("🌙",`${r.noct} evacuação(ões) entre 0h e 5h. Se você acordou para evacuar, conte à médica: sintoma que acorda à noite é sinal de alarme.`) : `<div class="small">Nenhuma evacuação entre 0h e 5h.</div>`}
   </div>
   <div class="card"><h2>Cobertura e frequência</h2><table>
     ${row("Dias registrados", r.days, "mínimo 14")}
@@ -614,13 +735,13 @@ function renderResult(){
     ${row("Evacuações por semana (média)", r.perWeek==null ? "" : num(r.perWeek), r.perWeek!=null && r.perWeek<3 ? "abaixo de 3" : "")}
     ${row("Dias com mais de 3 evacuações", r.over3, p(r.over3,r.days))}
   </table></div>
-  <div class="card"><h2>Distribuição — todas as evacuações</h2><table>
+  <div class="card"><h2>Distribuição — todas as evacuações</h2>${distBar(r.c12,r.c67,r.n,true)}<table>
     ${row("Bristol 1–2 (constipação)", r.c12, p(r.c12,r.n))}
     ${row("Bristol 3–5 (normal / limítrofe)", r.c35, p(r.c35,r.n))}
     ${row("Bristol 6–7 (diarreia)", r.c67, p(r.c67,r.n))}
   </table></div>
   <div class="card"><h2>Roma IV estrito</h2>
-    <div class="small muted" style="margin-bottom:6px">Só evacuações em dias com ≥1 evacuação anormal. É este % que Roma IV usa.</div><table>
+    <div class="small muted" style="margin-bottom:6px">Só evacuações em dias com ≥1 evacuação anormal. É este % que Roma IV usa.</div>${distBar(r.s12,r.s67,r.ns,false)}<table>
     ${row("Evacuações consideradas", r.ns)}
     ${row("Bristol 1–2", r.s12, p(r.s12,r.ns))}
     ${row("Bristol 6–7", r.s67, p(r.s67,r.ns))}
@@ -656,7 +777,9 @@ function renderResult(){
     + (dDays.length ? `<h2 style="font-size:1rem">Resumo por dia</h2><table style="font-size:.8rem">
     <tr><th>Data</th><th>Pior dor (0–10)</th><th>Inchaço (0–10)</th><th>Remédio</th></tr>
     ${dDays.map(d=>`<tr><td>${fmtDate(d)}</td><td>${daily[d].dor??""}</td><td>${daily[d].inchaco??""}</td><td>${daily[d].remedio?esc(medLabel(daily[d].remedio)):""}</td></tr>`).join("")}</table>` : "");
-  $("#hdrSub").textContent = `${r.days} dia(s) · ${r.n} evacuação(ões)` + (r.days<14 && r.days ? ` · faltam ${14-r.days} dia(s)` : "");
+  $("#hdrSub").textContent = r.days<14 ? `${r.days} de 14 dias · ${r.n} evacuação(ões)` : `${r.days} dias · ${r.n} evacuações · mínimo atingido`;
+  $("#hdrProg b").style.width = Math.min(r.days/14,1)*100+"%";
+  $("#hdrProg").classList.toggle("done", r.days>=14);
 }
 
 /* ---------- export / backup ---------- */
@@ -713,6 +836,10 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 });
 function renderAll(){ renderHist(); renderResult(); }
 
+const setNavH=()=>document.documentElement.style.setProperty("--navh", $("nav").offsetHeight+"px");
+setNavH(); addEventListener("resize", setNavH);
+new IntersectionObserver(([e])=>{ saveInView=e.isIntersecting; if (form) updateBar(); },
+  {rootMargin:"0px 0px -150px 0px"}).observe($("#save"));
 buildForm(); resetForm(); renderAll();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
