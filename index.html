@@ -126,6 +126,10 @@ td.v small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
 .result{font-size:1.45rem;font-weight:700;margin:4px 0}
 .note{border-left:4px solid var(--warn);padding:8px 10px;background:var(--sel);border-radius:6px;margin:8px 0;font-size:.95rem}
 .note.alarm{border-color:var(--alarm)}
+.now{display:flex;gap:12px;align-items:center;margin:4px 0 12px;padding:14px 16px;border-radius:var(--r);
+  background:var(--sel);border:2px solid var(--warn);font-size:1.05rem;line-height:1.35}
+.now span{font-size:1.8rem;line-height:1}
+.now b{color:var(--warn)}
 .note.ok{border-color:var(--n)}
 .bscale td:first-child{width:38%}
 .bscale .art{max-width:130px}
@@ -201,9 +205,10 @@ details summary{cursor:pointer;font-weight:600}
     <textarea id="fNotas"></textarea>
   </div>
 
+  <div class="now" role="note"><span aria-hidden="true">⏱️</span><div><b>Registre na hora.</b> Deixar para o fim do dia distorce o dado — a memória erra o tipo e a urgência.</div></div>
   <button class="btn" id="save">Salvar evacuação</button>
   <button class="btn ghost" id="semEvac">Registrar dia SEM evacuação</button>
-  <p class="small muted">Registre na hora — memória de fim de dia distorce o dado.</p>
+  <div style="height:16px"></div>
 
   <div class="card" id="dayCard">
     <h2>Resumo do dia <span class="muted" id="dayLbl"></span></h2>
