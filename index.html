@@ -141,6 +141,15 @@ td.v small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
   display:flex;justify-content:space-between;align-items:center;gap:8px}
 .editing button{border:0;background:none;color:var(--alarm);font:inherit;font-weight:700;min-height:44px}
 details summary{cursor:pointer;font-weight:600}
+.fold{margin-top:14px;border-top:1px solid var(--line)}
+.fold summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 0}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"";flex:0 0 10px;height:10px;margin:0 4px 4px 0;border:solid var(--accent);
+  border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+.fold[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.fold summary>span:first-child{flex:1}
+.fold .ans{font-weight:400;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){ .fold summary::after{transition:none} }
 .print-only{display:none}
 @media print{
   html{font-size:13px}
@@ -213,13 +222,15 @@ details summary{cursor:pointer;font-weight:600}
   <div class="card" id="dayCard">
     <h2>Resumo do dia <span class="muted" id="dayLbl"></span></h2>
     <p class="small muted" style="margin-top:-4px">Uma vez por dia, mesmo sem evacuar. Salva sozinho.</p>
-    <label class="f" for="dDor">Pior dor abdominal do dia (0–10)</label>
-    <div class="range"><input type="range" id="dDor" min="0" max="10" step="1"><output id="oDDor"></output></div>
-    <label class="f" for="dInc" style="margin-top:12px">Inchaço / estufamento (0–10)</label>
+    <label class="f" for="dInc">Inchaço / estufamento (0–10)</label>
     <div class="range"><input type="range" id="dInc" min="0" max="10" step="1"><output id="oDInc"></output></div>
-    <label class="f" style="margin-top:12px">Tomou algo que altera o intestino?</label>
-    <div class="seg g2" id="medSeg"></div>
-    <p class="small muted" style="margin-bottom:0">Dia com laxante, antidiarreico ou similar fica fora do cálculo do subtipo.</p>
+    <label class="f" for="dDor" style="margin-top:12px">Pior dor abdominal do dia (0–10)</label>
+    <div class="range"><input type="range" id="dDor" min="0" max="10" step="1"><output id="oDDor"></output></div>
+    <details class="fold" id="medFold">
+      <summary><span>Tomou algo que altera o intestino?</span><span class="ans" id="medAns"></span></summary>
+      <div class="seg g2" id="medSeg"></div>
+      <p class="small muted" style="margin-bottom:0">Dia com laxante, antidiarreico ou similar fica fora do cálculo do subtipo.</p>
+    </details>
   </div>
 </section>
 
@@ -438,6 +449,7 @@ function paintDay(){
     const set = r[k]!=null; $(id).value = set ? r[k] : 0; $(id).classList.toggle("unset", !set); $(o).textContent = set ? r[k] : "—";
   }
   document.querySelectorAll("#medSeg button").forEach(b=>b.setAttribute("aria-pressed", r.remedio!==undefined && b.dataset.v===r.remedio));
+  $("#medAns").textContent = r.remedio===undefined ? "" : medLabel(r.remedio);
 }
 function setDaily(k, v){
   const d=form.data; if (!d) return toast("Preencha a data.");
