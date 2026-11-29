@@ -57,6 +57,13 @@ label.f{display:block;font-weight:600;margin:0 0 6px}
 input[type=date],input[type=time],input[type=text],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;
   border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 textarea{min-height:72px;resize:vertical}
+/* iOS: data/hora têm largura mínima própria e transbordam; tira o visual nativo e deixa encolher */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;
+  text-align:left;line-height:1.5}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+.row.dt{flex-wrap:wrap}
+.row.dt>:first-child{flex:1 1 9.5rem}
+.row.dt>:last-child{flex:1 1 6rem}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* ---------- seletor ilustrado de Bristol ---------- */
@@ -239,7 +246,7 @@ details summary{cursor:pointer;font-weight:600}
     <span>Editando registro</span><button type="button" id="cancelEdit">Cancelar</button>
   </div>
   <div class="card">
-    <div class="row">
+    <div class="row dt">
       <div><label class="f" for="fData">Data</label><input type="date" id="fData" required></div>
       <div><label class="f" for="fHora">Hora</label><input type="time" id="fHora"></div>
     </div>
