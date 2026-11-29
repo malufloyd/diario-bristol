@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diário de Bristol</title>
+<meta name="description" content="Diário de evacuações pela escala de Bristol, com classificação do subtipo de SII por Roma IV. Os dados ficam só no seu aparelho.">
+<meta name="theme-color" content="#5b4636">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bristol">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f7f3ee; --card:#fff; --ink:#2b2420; --muted:#7a6e66; --line:#e6ddd3;
+  --accent:#5b4636; --accent-ink:#fff; --sel:#f0e4d6;
+  --c:#b5651d; --n:#4f8a4b; --d:#2f6f9f; --alarm:#b3261e; --warn:#8a5a00;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#1b1715; --card:#26211e; --ink:#f1ebe5; --muted:#a99d93; --line:#3a332e;
+    --accent:#d9b99b; --accent-ink:#1b1715; --sel:#3a3029;
+    --c:#e39a5a; --n:#86c27f; --d:#7cb6e0; --alarm:#ff8a80; --warn:#f0c060; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:1.15rem}
+header .sub{color:var(--muted);font-size:.85rem}
+main{padding:12px 14px calc(90px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--muted);padding:10px 0 8px;font:inherit;font-size:.75rem}
+nav button .ic{display:block;font-size:1.35rem;line-height:1.2}
+nav button[aria-selected=true]{color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:1rem}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+input[type=date],input[type=time],input[type=text],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:64px;resize:vertical}
+.bristol{display:grid;gap:6px}
+.bristol button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;min-height:52px}
+.bristol button .n{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-weight:700;color:#fff}
+.bristol button small{display:block;color:var(--muted);font-size:.78rem}
+.bristol button[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.g-c{background:var(--c)} .g-n{background:var(--n)} .g-d{background:var(--d)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);
+  font:inherit;padding:10px 0;min-height:44px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.yn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.yn:first-of-type{border-top:0}
+.yn .seg{flex:0 0 130px}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{flex:0 0 2.2em;text-align:right;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;
+  background:var(--accent);color:var(--accent-ink);min-height:50px}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn.danger{background:none;color:var(--alarm);border:1px solid var(--alarm)}
+.btn+.btn{margin-top:8px}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.day{margin-bottom:12px}
+.day h3{font-size:.85rem;color:var(--muted);margin:14px 4px 6px;display:flex;justify-content:space-between}
+.day h3 span:first-child{text-transform:capitalize}
+.ent{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px;margin-bottom:6px;width:100%;text-align:left;font:inherit;color:var(--ink)}
+.ent .n{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.ent .n.none{background:var(--line);color:var(--muted);font-size:.7rem}
+.ent .t{flex:1;min-width:0}
+.ent .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:6px;background:var(--sel);margin-right:4px}
+.tag.alarm{background:var(--alarm);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#resultBody td:first-child{width:60%}
+td.v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.result{font-size:1.3rem;font-weight:700;margin:4px 0}
+.note{border-left:4px solid var(--warn);padding:8px 10px;background:var(--sel);border-radius:6px;margin:8px 0;font-size:.9rem}
+.note.alarm{border-color:var(--alarm)}
+.note.ok{border-color:var(--n)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;opacity:0;
+  transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+.editing{border:2px dashed var(--accent);border-radius:12px;padding:8px 10px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px}
+.editing button{border:0;background:none;color:var(--alarm);font:inherit;font-weight:600}
+details summary{cursor:pointer;font-weight:600}
+.print-only{display:none}
+@media print{
+  header,nav,.no-print,.toast{display:none!important}
+  .print-only{display:block}
+  html,body{background:#fff;color:#000}
+  main{padding:0;max-width:none}
+  section{display:none!important}
+  section#tab-resultado{display:block!important}
+  .card{border:1px solid #999;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diário de Bristol</h1>
+  <div class="sub" id="hdrSub">Uma entrada por evacuação</div>
+</header>
+
+<main>
+<!-- REGISTRAR -->
+<section id="tab-registrar">
+  <div id="editBanner" class="editing" hidden>
+    <span>Editando registro</span><button type="button" id="cancelEdit">Cancelar</button>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><label class="f" for="fData">Data</label><input type="date" id="fData" required></div>
+      <div><label class="f" for="fHora">Hora</label><input type="time" id="fHora"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tipo de Bristol</h2>
+    <div class="bristol" id="bristolPick"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sintomas</h2>
+    <div class="yn"><span>Fragmentada?</span><div class="seg" data-field="fragmentada"></div></div>
+    <div class="yn"><span>Evacuação incompleta?</span><div class="seg" data-field="incompleta"></div></div>
+    <div class="yn"><span>Esforço para evacuar?</span><div class="seg" data-field="esforco"></div></div>
+    <div class="yn"><span><b>Sangue ou muco?</b></span><div class="seg" data-field="sangue"></div></div>
+  </div>
+
+  <div class="card">
+    <label class="f">Urgência</label>
+    <div class="seg" id="urgSeg"></div>
+    <div class="small muted" style="margin-top:6px">0 nenhuma · 1 leve · 2 moderada · 3 extrema</div>
+  </div>
+
+  <div class="card">
+    <label class="f" for="fDorA">Dor abdominal antes (0–10)</label>
+    <div class="range"><input type="range" id="fDorA" min="0" max="10" step="1"><output id="oDorA"></output></div>
+    <label class="f" for="fDorD" style="margin-top:12px">Dor abdominal depois (0–10)</label>
+    <div class="range"><input type="range" id="fDorD" min="0" max="10" step="1"><output id="oDorD"></output></div>
+  </div>
+
+  <div class="card">
+    <label class="f" for="fGatilho">Refeição / gatilho suspeito</label>
+    <input type="text" id="fGatilho" placeholder="ex.: café em jejum (2 duplos)" autocomplete="off">
+    <label class="f" for="fNotas" style="margin-top:12px">Notas</label>
+    <textarea id="fNotas"></textarea>
+  </div>
+
+  <button class="btn" id="save">Salvar evacuação</button>
+  <button class="btn ghost" id="semEvac">Registrar dia SEM evacuação</button>
+  <p class="small muted">Registre na hora — memória de fim de dia distorce o dado.</p>
+</section>
+
+<!-- HISTÓRICO -->
+<section id="tab-historico" hidden>
+  <div id="histList"></div>
+</section>
+
+<!-- RESULTADO -->
+<section id="tab-resultado" hidden>
+  <div class="print-only">
+    <h1 style="margin:0">Diário de Bristol — Classificação Roma IV</h1>
+    <p id="printMeta"></p>
+  </div>
+  <div id="resultBody"></div>
+  <div class="no-print">
+    <button class="btn" id="printBtn">Imprimir / salvar PDF para a médica</button>
+    <button class="btn ghost" id="csvBtn">Exportar planilha (CSV)</button>
+  </div>
+  <div class="print-only" id="printTable"></div>
+</section>
+
+<!-- AJUDA / AJUSTES -->
+<section id="tab-ajuda" hidden>
+  <div class="card">
+    <h2>Como usar</h2>
+    <ol class="small" style="padding-left:18px;margin:0">
+      <li>Registre <b>uma entrada por evacuação</b>, na hora.</li>
+      <li>Em dia <b>sem nenhuma evacuação</b>, toque em «Registrar dia SEM evacuação». Esse dado é essencial para detectar constipação.</li>
+      <li>Duração mínima: <b>14 dias corridos</b>. Menos que isso não classifica com segurança.</li>
+      <li>Faça <b>antes</b> de iniciar a eliminação FODMAP, e sem laxante, formador de bolo fecal ou suplemento que altere o hábito intestinal.</li>
+      <li>A aba «Resultado» calcula tudo sozinha. Leve o PDF impresso para a sua médica.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Escala de Bristol</h2>
+    <table id="bristolTable"></table>
+    <p class="small muted">⚠️ Os tipos 3, 4 e 5 não entram na classificação de Roma IV. Só os grupos 1–2 e 6–7 definem o subtipo.</p>
+  </div>
+
+  <div class="card">
+    <h2>Critérios de Roma IV para o subtipo</h2>
+    <table class="small">
+      <tr><td><b>SII-C</b> (constipação)</td><td>&gt;25% em Bristol 1–2 <b>e</b> &lt;25% em 6–7</td></tr>
+      <tr><td><b>SII-D</b> (diarreia)</td><td>&gt;25% em Bristol 6–7 <b>e</b> &lt;25% em 1–2</td></tr>
+      <tr><td><b>SII-M</b> (misto)</td><td>&gt;25% em 1–2 <b>e</b> &gt;25% em 6–7</td></tr>
+      <tr><td><b>SII-U</b> (indefinido)</td><td>Preenche critério de SII mas não se encaixa nos três acima</td></tr>
+    </table>
+    <p class="small muted">Refinamento de Roma IV: o percentual é calculado sobre as evacuações ocorridas em dias que tiveram ao menos uma evacuação anormal (Bristol 1–2 ou 6–7). O app mostra as duas versões.</p>
+    <p class="small muted">«Fragmentação das fezes» corresponde tipicamente ao Bristol 2; por isso há um campo dedicado.</p>
+    <p class="small muted">A classificação final é da sua médica. Este app organiza o dado; não substitui o julgamento clínico.</p>
+  </div>
+
+  <div class="card">
+    <h2>Seus dados</h2>
+    <p class="small">Os registros ficam <b>só neste aparelho</b>, no navegador. Nada é enviado para a internet. Se apagar os dados do navegador ou trocar de celular, você perde o diário — faça backup de vez em quando.</p>
+    <label class="f" for="fNome">Nome no relatório impresso (opcional)</label>
+    <input type="text" id="fNome" autocomplete="name">
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="backupBtn">Fazer backup (arquivo .json)</button>
+    <button class="btn ghost" id="restoreBtn">Restaurar backup</button>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <button class="btn danger" id="wipeBtn">Apagar todos os registros</button>
+  </div>
+
+  <p class="small muted">Fontes: Lewis SJ &amp; Heaton KW, Scand J Gastroenterol 1997;32(9):920-4 (escala de Bristol) · Rome Foundation, Rome IV Criteria, 2016 (subtipos de SII).</p>
+</section>
+</main>
+
+<nav role="tablist">
+  <button role="tab" data-tab="registrar" aria-selected="true"><span class="ic">＋</span>Registrar</button>
+  <button role="tab" data-tab="historico"><span class="ic">☰</span>Histórico</button>
+  <button role="tab" data-tab="resultado"><span class="ic">◔</span>Resultado</button>
+  <button role="tab" data-tab="ajuda"><span class="ic">?</span>Ajuda</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const KEY = "bristol.entries.v1", KEY_NOME = "bristol.nome";
+
+const BRISTOL = [
+  null,
+  {d:"Caroços duros e separados, como nozes — difíceis de eliminar", i:"Trânsito lento / constipação", g:"c"},
+  {d:"Em forma de salsicha, porém segmentada e grumosa", i:"Trânsito lento / constipação", g:"c"},
+  {d:"Como uma salsicha, com rachaduras na superfície", i:"Normal", g:"n"},
+  {d:"Como uma salsicha ou cobra — lisa e macia", i:"Normal (ideal)", g:"n"},
+  {d:"Pedaços macios com bordas bem definidas, fáceis de eliminar", i:"Limítrofe — tendência a trânsito rápido", g:"n"},
+  {d:"Pedaços fofos e esfarrapados, bordas irregulares — pastosa", i:"Trânsito acelerado / diarreia", g:"d"},
+  {d:"Totalmente líquida, sem pedaços sólidos", i:"Trânsito acelerado / diarreia", g:"d"},
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const nowHM = () => { const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = iso => { const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; };
+const pct = x => (x*100).toFixed(1).replace(".",",") + "%";
+const num = x => x.toFixed(1).replace(".",",");
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function store(list){ localStorage.setItem(KEY, JSON.stringify(list)); }
+let entries = load();
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2600); }
+
+/* ---------- form ---------- */
+let form, editingId = null;
+function blankForm(){
+  return {data:todayISO(), hora:nowHM(), bristol:null, fragmentada:"N", urgencia:0, incompleta:"N",
+          esforco:"N", dorAntes:0, dorDepois:0, sangue:"N", gatilho:"", notas:""};
+}
+function buildForm(){
+  const bp = $("#bristolPick");
+  for (let n=1;n<=7;n++){
+    const b=document.createElement("button"); b.type="button"; b.dataset.v=n;
+    b.innerHTML=`<span class="n g-${BRISTOL[n].g}">${n}</span><span>${esc(BRISTOL[n].d)}<small>${esc(BRISTOL[n].i)}</small></span>`;
+    b.onclick=()=>{ form.bristol = form.bristol===n ? null : n; paint(); };
+    bp.appendChild(b);
+  }
+  document.querySelectorAll(".seg[data-field]").forEach(seg=>{
+    for (const v of ["S","N"]){
+      const b=document.createElement("button"); b.type="button"; b.textContent = v==="S"?"Sim":"Não"; b.dataset.v=v;
+      b.onclick=()=>{ form[seg.dataset.field]=v; paint(); }; seg.appendChild(b);
+    }
+  });
+  const us=$("#urgSeg");
+  for (let v=0; v<=3; v++){ const b=document.createElement("button"); b.type="button"; b.textContent=v; b.dataset.v=v;
+    b.onclick=()=>{ form.urgencia=v; paint(); }; us.appendChild(b); }
+  $("#fData").oninput=e=>form.data=e.target.value;
+  $("#fHora").oninput=e=>form.hora=e.target.value;
+  $("#fDorA").oninput=e=>{ form.dorAntes=+e.target.value; paint(); };
+  $("#fDorD").oninput=e=>{ form.dorDepois=+e.target.value; paint(); };
+  $("#fGatilho").oninput=e=>form.gatilho=e.target.value;
+  $("#fNotas").oninput=e=>form.notas=e.target.value;
+}
+function paint(){
+  document.querySelectorAll("#bristolPick button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.v===form.bristol));
+  document.querySelectorAll(".seg[data-field]").forEach(seg=>seg.querySelectorAll("button")
+    .forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===form[seg.dataset.field])));
+  document.querySelectorAll("#urgSeg button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.v===form.urgencia));
+  $("#fData").value=form.data; $("#fHora").value=form.hora;
+  $("#fDorA").value=form.dorAntes; $("#oDorA").textContent=form.dorAntes;
+  $("#fDorD").value=form.dorDepois; $("#oDorD").textContent=form.dorDepois;
+  $("#fGatilho").value=form.gatilho; $("#fNotas").value=form.notas;
+  $("#editBanner").hidden = !editingId;
+  $("#save").textContent = editingId ? "Salvar alterações" : "Salvar evacuação";
+  $("#semEvac").hidden = !!editingId;
+}
+function resetForm(){ form=blankForm(); editingId=null; paint(); }
+
+function upsert(rec){
+  if (editingId){ entries = entries.map(e=>e.id===editingId ? {...rec, id:editingId} : e); }
+  else entries.push({...rec, id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+  entries.sort((a,b)=> (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||"")));
+  store(entries);
+}
+
+$("#save").onclick=()=>{
+  if (!form.data) return toast("Preencha a data.");
+  if (form.bristol==null) return toast("Escolha o tipo de Bristol (1–7).");
+  const wasEdit=!!editingId;
+  upsert({...form, semEvacuacao:false});
+  const alarm = form.sangue==="S";
+  resetForm(); window.scrollTo({top:0});
+  toast(wasEdit ? "Registro atualizado." : "Evacuação registrada.");
+  if (alarm) setTimeout(()=>alert("Sangue ou muco registrado — comunique sua médica. Não espere o fim dos 14 dias."),300);
+  renderAll();
+};
+$("#semEvac").onclick=()=>{
+  const d=form.data||todayISO();
+  if (entries.some(e=>e.data===d && !e.semEvacuacao)) return toast(`Já há evacuação registrada em ${fmtDate(d)}.`);
+  if (entries.some(e=>e.data===d && e.semEvacuacao)) return toast(`${fmtDate(d)} já está marcado sem evacuação.`);
+  upsert({...blankForm(), data:d, hora:"", bristol:null, notas:"sem evacuação", semEvacuacao:true});
+  resetForm(); toast(`${fmtDate(d)} registrado sem evacuação.`); renderAll();
+};
+$("#cancelEdit").onclick=()=>{ resetForm(); showTab("historico"); };
+
+function editEntry(id){
+  const e=entries.find(x=>x.id===id); if(!e) return;
+  if (e.semEvacuacao){
+    if (confirm(`Apagar o registro "sem evacuação" de ${fmtDate(e.data)}?`)){ entries=entries.filter(x=>x.id!==id); store(entries); renderAll(); toast("Apagado."); }
+    return;
+  }
+  editingId=id; form={...blankForm(), ...e}; delete form.id; paint(); showTab("registrar");
+}
+
+/* ---------- histórico ---------- */
+function renderHist(){
+  const box=$("#histList");
+  if (!entries.length){ box.innerHTML=`<div class="card muted">Nenhum registro ainda. Use a aba «Registrar».</div>`; return; }
+  const byDay={}; for (const e of entries) (byDay[e.data] ||= []).push(e);
+  const days=Object.keys(byDay).sort().reverse();
+  box.innerHTML = days.map(d=>{
+    const dt=new Date(d+"T12:00:00");
+    const wd=dt.toLocaleDateString("pt-BR",{weekday:"long"});
+    const list=byDay[d];
+    const ev=list.filter(e=>!e.semEvacuacao).length;
+    return `<div class="day"><h3><span>${wd}, ${fmtDate(d)}</span><span>${ev} evac.</span></h3>`+
+      list.map(e=>{
+        if (e.semEvacuacao) return `<button class="ent" data-id="${e.id}"><span class="n none">—</span><span class="t"><div>Sem evacuação</div><div class="small muted">toque para apagar</div></span></button>`;
+        const tags=[];
+        if (e.sangue==="S") tags.push(`<span class="tag alarm">sangue/muco</span>`);
+        if (e.fragmentada==="S") tags.push(`<span class="tag">fragmentada</span>`);
+        if (e.esforco==="S") tags.push(`<span class="tag">esforço</span>`);
+        if (e.incompleta==="S") tags.push(`<span class="tag">incompleta</span>`);
+        if (e.urgencia>=2) tags.push(`<span class="tag">urgência ${e.urgencia}</span>`);
+        const extra=[e.gatilho,e.notas].filter(Boolean).join(" · ");
+        return `<button class="ent" data-id="${e.id}"><span class="n g-${BRISTOL[e.bristol].g}">${e.bristol}</span>
+          <span class="t"><div><b>${esc(e.hora||"--:--")}</b> · dor ${e.dorAntes}→${e.dorDepois} ${tags.join("")}</div>
+          ${extra?`<div class="small muted">${esc(extra)}</div>`:""}</span></button>`;
+      }).join("")+`</div>`;
+  }).join("");
+  box.querySelectorAll(".ent").forEach(b=>b.onclick=()=>editEntry(b.dataset.id));
+}
+
+/* ---------- classificação (mesma lógica da aba Classificacao) ---------- */
+function subtype(p12,p67){
+  if (p12>0.25 && p67<0.25) return "SII-C — constipação";
+  if (p67>0.25 && p12<0.25) return "SII-D — diarreia";
+  if (p12>0.25 && p67>0.25) return "SII-M — misto";
+  return "SII-U — indefinido";
+}
+function compute(){
+  const days=new Set(entries.map(e=>e.data));
+  const mv=entries.filter(e=>!e.semEvacuacao && e.bristol!=null);
+  const n=mv.length;
+  const c12=mv.filter(e=>e.bristol<=2).length, c35=mv.filter(e=>e.bristol>=3&&e.bristol<=5).length, c67=mv.filter(e=>e.bristol>=6).length;
+  const abnormalDays=new Set(mv.filter(e=>e.bristol<=2||e.bristol>=6).map(e=>e.data));
+  const st=mv.filter(e=>abnormalDays.has(e.data));
+  const s12=st.filter(e=>e.bristol<=2).length, s67=st.filter(e=>e.bristol>=6).length;
+  const strict = st.length ? subtype(s12/st.length, s67/st.length) : "Sem dados suficientes";
+  const simple = n ? subtype(c12/n, c67/n) : "Sem dados";
+  const cnt=f=>mv.filter(f).length;
+  const avg=k=> n ? mv.reduce((s,e)=>s+(+e[k]||0),0)/n : null;
+  const sorted=[...days].sort();
+  return {days:days.size, first:sorted[0], last:sorted.at(-1), n, c12,c35,c67, ns:st.length, s12,s67, strict, simple,
+    frag:cnt(e=>e.fragmentada==="S"), inc:cnt(e=>e.incompleta==="S"), esf:cnt(e=>e.esforco==="S"),
+    urg:cnt(e=>e.urgencia>=2), dorA:avg("dorAntes"), dorD:avg("dorDepois"), sangue:cnt(e=>e.sangue==="S")};
+}
+function renderResult(){
+  const r=compute(), p=(a,b)=> b? pct(a/b) : "";
+  const row=(l,v,q="")=>`<tr><td>${l}</td><td class="v">${v}</td><td class="v muted">${q}</td></tr>`;
+  $("#resultBody").innerHTML = `
+  <div class="card"><h2>D. Resultado</h2>
+    <div class="muted small">Subtipo (Roma IV estrito)</div>
+    <div class="result">${r.strict}</div>
+    <div class="muted small">Versão simples, sobre todas as evacuações: <b>${r.simple}</b></div>
+    ${r.n ? (r.strict===r.simple ? `<div class="note ok">As duas versões concordam.</div>` : `<div class="note">⚠️ As duas versões DIVERGEM — leve as duas para a médica.</div>`) : ""}
+    ${r.days<14 ? `<div class="note">⚠️ Menos de 14 dias registrados (${r.days}) — resultado ainda preliminar.</div>` : `<div class="note ok">Cobertura de 14 dias ou mais: resultado interpretável.</div>`}
+  </div>
+  <div class="card"><h2>F. Sinal de alarme</h2>
+    ${r.sangue ? `<div class="note alarm">🔴 SANGUE OU MUCO REGISTRADO (${r.sangue}×) — comunicar a médica. Não esperar o fim dos 14 dias.</div>` : `<div class="small">Nenhum episódio com sangue ou muco registrado.</div>`}
+  </div>
+  <div class="card"><h2>A. Cobertura do registro</h2><table>
+    ${row("Dias registrados", r.days, "mínimo 14")}
+    ${row("Período", r.first ? `${fmtDate(r.first)} a ${fmtDate(r.last)}` : "—")}
+    ${row("Total de evacuações", r.n)}
+    ${row("Evacuações por dia (média)", r.days ? num(r.n/r.days) : "")}
+  </table></div>
+  <div class="card"><h2>B. Distribuição — todas as evacuações</h2><table>
+    ${row("Bristol 1–2 (constipação)", r.c12, p(r.c12,r.n))}
+    ${row("Bristol 3–5 (normal / limítrofe)", r.c35, p(r.c35,r.n))}
+    ${row("Bristol 6–7 (diarreia)", r.c67, p(r.c67,r.n))}
+  </table></div>
+  <div class="card"><h2>C. Roma IV estrito</h2>
+    <div class="small muted" style="margin-bottom:6px">Só evacuações em dias com ≥1 evacuação anormal. É este % que Roma IV usa.</div><table>
+    ${row("Evacuações consideradas", r.ns)}
+    ${row("Bristol 1–2", r.s12, p(r.s12,r.ns))}
+    ${row("Bristol 6–7", r.s67, p(r.s67,r.ns))}
+  </table></div>
+  <div class="card"><h2>E. Sintomas associados</h2><table>
+    ${row("Evacuações fragmentadas", r.frag, p(r.frag,r.n))}
+    ${row("Sensação de evacuação incompleta", r.inc, p(r.inc,r.n))}
+    ${row("Esforço para evacuar", r.esf, p(r.esf,r.n))}
+    ${row("Urgência moderada a extrema (≥2)", r.urg, p(r.urg,r.n))}
+    ${row("Dor abdominal antes (média 0–10)", r.dorA==null?"":num(r.dorA))}
+    ${row("Dor abdominal depois (média 0–10)", r.dorD==null?"":num(r.dorD))}
+  </table></div>
+  <p class="small muted">Critérios: Rome Foundation, Rome IV (2016). Escala: Lewis & Heaton, 1997. A classificação final é da médica assistente; este app apenas organiza o dado.</p>`;
+  const nome=localStorage.getItem(KEY_NOME)||"";
+  $("#printMeta").textContent = `${nome ? nome+" · " : ""}Gerado em ${fmtDate(todayISO())}`;
+  $("#printTable").innerHTML = entries.length ? `<h2 style="font-size:1rem">Registros</h2><table style="font-size:.75rem">
+    <tr><th>Data</th><th>Hora</th><th>Bristol</th><th>Frag.</th><th>Urg.</th><th>Incomp.</th><th>Esforço</th><th>Dor a/d</th><th>Sangue</th><th>Gatilho / notas</th></tr>
+    ${entries.map(e=>`<tr><td>${fmtDate(e.data)}</td><td>${esc(e.hora)}</td><td>${e.bristol??"—"}</td>
+      <td>${e.semEvacuacao?"":e.fragmentada}</td><td>${e.semEvacuacao?"":e.urgencia}</td><td>${e.semEvacuacao?"":e.incompleta}</td>
+      <td>${e.semEvacuacao?"":e.esforco}</td><td>${e.semEvacuacao?"":e.dorAntes+"/"+e.dorDepois}</td><td>${e.semEvacuacao?"":e.sangue}</td>
+      <td>${esc([e.gatilho,e.notas].filter(Boolean).join(" · "))}</td></tr>`).join("")}</table>` : "";
+  $("#hdrSub").textContent = `${r.days} dia(s) · ${r.n} evacuação(ões)` + (r.days<14 && r.days ? ` · faltam ${14-r.days} dia(s)` : "");
+}
+
+/* ---------- export / backup ---------- */
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+}
+$("#csvBtn").onclick=()=>{
+  const head=["Data","Hora","Bristol (1-7)","Fragmentada? (S/N)","Urgência (0-3)","Evac. incompleta (S/N)","Esforço p/ evacuar (S/N)","Dor antes (0-10)","Dor depois (0-10)","Sangue ou muco? (S/N)","Refeição / gatilho suspeito","Notas"];
+  const q=v=>{ v=String(v??""); return /[;"\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+  const rows=entries.map(e=> e.semEvacuacao ? [fmtDate(e.data),"","","","","","","","","","",e.notas||"sem evacuação"]
+    : [fmtDate(e.data),e.hora,e.bristol,e.fragmentada,e.urgencia,e.incompleta,e.esforco,e.dorAntes,e.dorDepois,e.sangue,e.gatilho,e.notas]);
+  download(`diario_bristol_${todayISO()}.csv`, "﻿"+[head,...rows].map(r=>r.map(q).join(";")).join("\r\n"), "text/csv;charset=utf-8");
+};
+$("#printBtn").onclick=()=>window.print();
+$("#backupBtn").onclick=()=>download(`diario_bristol_backup_${todayISO()}.json`, JSON.stringify({app:"diario-bristol",v:1,entries},null,1), "application/json");
+$("#restoreBtn").onclick=()=>$("#restoreFile").click();
+$("#restoreFile").onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text()); const list=Array.isArray(data)?data:data.entries;
+    if(!Array.isArray(list) || !list.every(e=>e && /^\d{4}-\d{2}-\d{2}$/.test(e.data))) throw 0;
+    if(!confirm(`Substituir os ${entries.length} registros atuais pelos ${list.length} do backup?`)) return;
+    entries=list.map(e=>({...e, id:e.id||Math.random().toString(36).slice(2)})); store(entries); renderAll(); toast("Backup restaurado.");
+  }catch{ toast("Arquivo de backup inválido."); }
+  ev.target.value="";
+};
+$("#wipeBtn").onclick=()=>{
+  if(!entries.length) return toast("Não há registros.");
+  if(confirm(`Apagar TODOS os ${entries.length} registros deste aparelho? Isso não pode ser desfeito. Faça backup antes.`)){ entries=[]; store(entries); resetForm(); renderAll(); toast("Registros apagados."); }
+};
+$("#fNome").value=localStorage.getItem(KEY_NOME)||"";
+$("#fNome").oninput=e=>localStorage.setItem(KEY_NOME,e.target.value.trim());
+
+/* ---------- ajuda: tabela Bristol ---------- */
+$("#bristolTable").innerHTML = `<tr><th>Tipo</th><th>Descrição</th></tr>` + BRISTOL.slice(1).map((b,i)=>
+  `<tr><td><span class="tag" style="background:var(--${b.g});color:#fff">${i+1}</span></td><td class="small">${esc(b.d)}<br><span class="muted">${esc(b.i)}${b.g==="n"?"":" · conta p/ Roma IV"}</span></td></tr>`).join("");
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===name));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden = s.id!=="tab-"+name);
+  if (name==="registrar" && !editingId){ form.data ||= todayISO(); }
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if (b.dataset.tab==="registrar" && !editingId){ form.hora=nowHM(); form.data=todayISO(); paint(); }
+  showTab(b.dataset.tab);
+});
+function renderAll(){ renderHist(); renderResult(); }
+
+buildForm(); resetForm(); renderAll();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
