@@ -116,6 +116,10 @@ textarea{min-height:72px;resize:vertical}
 .ent .n{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:1.05rem}
 .ent .n.none{background:var(--line);color:var(--muted)}
 .ent .t{flex:1;min-width:0}
+.er{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+.er .ent{margin-bottom:0;flex:1;min-width:0}
+.del{flex:0 0 52px;border:1px solid var(--line);background:var(--card);color:var(--alarm);border-radius:12px;display:grid;place-items:center}
+.del svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ent .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;font-size:.8rem;padding:1px 7px;border-radius:6px;background:var(--sel);margin-right:4px}
 .tag.alarm{background:var(--alarm);color:#fff}
@@ -484,12 +488,17 @@ $("#semEvac").onclick=()=>{
 };
 $("#cancelEdit").onclick=()=>{ resetForm(); showTab("historico"); };
 
+function deleteEntry(id){
+  const e=entries.find(x=>x.id===id); if(!e) return;
+  const what = e.semEvacuacao ? `o registro "sem evacuação" de ${fmtDate(e.data)}` : `a evacuação de ${fmtDate(e.data)}${e.hora?` às ${e.hora}`:""} (tipo ${e.bristol})`;
+  if (!confirm(`Excluir ${what}? Isso não pode ser desfeito.`)) return;
+  entries=entries.filter(x=>x.id!==id); store(entries);
+  if (editingId===id) resetForm();
+  renderAll(); toast("Registro excluído.");
+}
 function editEntry(id){
   const e=entries.find(x=>x.id===id); if(!e) return;
-  if (e.semEvacuacao){
-    if (confirm(`Apagar o registro "sem evacuação" de ${fmtDate(e.data)}?`)){ entries=entries.filter(x=>x.id!==id); store(entries); renderAll(); toast("Apagado."); }
-    return;
-  }
+  if (e.semEvacuacao) return;
   editingId=id; form={...blankForm(), ...e}; delete form.id; paint(); showTab("registrar");
 }
 
@@ -518,7 +527,8 @@ function renderHist(){
       (sum?`<div class="ds">${esc(sum)}</div>`:"")+
       (list.length ? "" : `<div class="ds">Sem evacuação registrada. Se não evacuou, use «Registrar dia SEM evacuação» com esta data.</div>`)+
       list.map(e=>{
-        if (e.semEvacuacao) return `<button class="ent" data-id="${e.id}"><span class="n none">—</span><span class="t"><div>Sem evacuação</div><div class="small muted">toque para apagar</div></span></button>`;
+        const del=`<button class="del" data-id="${e.id}" aria-label="Excluir registro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`;
+        if (e.semEvacuacao) return `<div class="er"><div class="ent"><span class="n none">—</span><span class="t"><div>Sem evacuação</div></span></div>${del}</div>`;
         const tags=[];
         if (e.sangue==="S") tags.push(`<span class="tag alarm">sangue/muco</span>`);
         if (isNight(e)) tags.push(`<span class="tag">noturna</span>`);
@@ -527,12 +537,13 @@ function renderHist(){
         if (e.incompleta==="S") tags.push(`<span class="tag">incompleta</span>`);
         if (e.urgencia>=2) tags.push(`<span class="tag">urgência ${e.urgencia}</span>`);
         const extra=[e.gatilho,e.notas].filter(Boolean).join(" · ");
-        return `<button class="ent" data-id="${e.id}"><span class="n g-${BRISTOL[e.bristol].g}">${e.bristol}</span>
+        return `<div class="er"><button class="ent" data-id="${e.id}" aria-label="Editar registro"><span class="n g-${BRISTOL[e.bristol].g}">${e.bristol}</span>
           <span class="t"><div><b>${esc(e.hora||"--:--")}</b> · dor ${e.dorAntes}→${e.dorDepois} ${tags.join("")}</div>
-          ${extra?`<div class="small muted">${esc(extra)}</div>`:""}</span></button>`;
+          ${extra?`<div class="small muted">${esc(extra)}</div>`:""}</span></button>${del}</div>`;
       }).join("")+`</div>`;
   }).join("");
-  box.querySelectorAll(".ent").forEach(b=>b.onclick=()=>editEntry(b.dataset.id));
+  box.querySelectorAll("button.ent").forEach(b=>b.onclick=()=>editEntry(b.dataset.id));
+  box.querySelectorAll(".del").forEach(b=>b.onclick=()=>deleteEntry(b.dataset.id));
 }
 
 /* ---------- classificação Roma IV ---------- */
